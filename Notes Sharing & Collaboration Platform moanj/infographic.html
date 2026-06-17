@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp Study Hazards | Educational Infographic</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #05070a;
+            --whatsapp-green: #25D366;
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-white: #ffffff;
+            --text-gray: #a0a0a0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-white);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(37, 211, 102, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(37, 211, 102, 0.05) 0%, transparent 40%);
+        }
+
+        /* Subtle Chat Bubble Background Pattern */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 20h40v30H30l-10 10V20z' fill='%23ffffff' fill-opacity='0.02'/%3E%3C/svg%3E");
+            background-size: 150px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .poster-container {
+            width: 90vw;
+            aspect-ratio: 16 / 9;
+            max-width: 1200px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 40px;
+            padding: 60px;
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 50px 100px rgba(0, 0, 0, 0.5);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .header h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            letter-spacing: -2px;
+            margin-bottom: 10px;
+            background: linear-gradient(to right, #fff, var(--whatsapp-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header p {
+            color: var(--text-gray);
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            flex-grow: 1;
+        }
+
+        .section-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--glass-border);
+            border-radius: 30px;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease, border-color 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .section-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--whatsapp-green);
+            background: rgba(37, 211, 102, 0.02);
+        }
+
+        .section-card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(37, 211, 102, 0.1) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .section-card:hover::after {
+            opacity: 1;
+        }
+
+        .illustration-box {
+            width: 100%;
+            height: 240px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 20px;
+            margin-bottom: 30px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .illustration-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 20px;
+        }
+
+        .title-group {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .icon-circle {
+            width: 48px;
+            height: 48px;
+            background: var(--whatsapp-green);
+            border-radius: 14px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 10px 20px rgba(37, 211, 102, 0.3);
+        }
+
+        .icon-circle svg {
+            width: 24px;
+            height: 24px;
+            fill: #000;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #fff;
+        }
+
+        .description {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: var(--text-gray);
+        }
+
+        .badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 8px 16px;
+            border-radius: 100px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--whatsapp-green);
+            border: 1px solid rgba(37, 211, 102, 0.2);
+        }
+
+        @media (max-width: 1024px) {
+            .poster-container {
+                aspect-ratio: auto;
+                height: auto;
+                padding: 40px 20px;
+            }
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+            .header h1 {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="poster-container">
+        <div class="header">
+            <p>Educational Awareness</p>
+            <h1>The WhatsApp Study Paradox</h1>
+        </div>
+
+        <div class="content-grid">
+            <!-- Section 1: Distractions -->
+            <div class="section-card">
+                <span class="badge">HAZARD 01</span>
+                <div class="illustration-box">
+                    <img src="distractions_illustration_1778241947492.png" alt="Distractions Illustration">
+                </div>
+                <div class="title-group">
+                    <div class="icon-circle">
+                        <svg viewBox="0 0 24 24"><path d="M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10-4.477 10-10 10zm-1-11v6h2v-6h-2zm0-4v2h2V7h-2z"/></svg>
+                    </div>
+                    <h2 class="section-title">Distractions</h2>
+                </div>
+                <p class="description">
+                    Students may get distracted by memes, reels, unnecessary chats, and notifications instead of focusing on studies. The constant lure of entertainment breaks the academic flow.
+                </p>
+            </div>
+
+            <!-- Section 2: Lack of Concentration -->
+            <div class="section-card">
+                <span class="badge">HAZARD 02</span>
+                <div class="illustration-box">
+                    <img src="concentration_illustration_1778241963512.png" alt="Concentration Illustration">
+                </div>
+                <div class="title-group">
+                    <div class="icon-circle">
+                        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm4.59-12.42L10 14.17l-2.59-2.58L6 13l4 4 8-8z"/></svg>
+                    </div>
+                    <h2 class="section-title">Lack of Concentration</h2>
+                </div>
+                <p class="description">
+                    Constant notifications reduce concentration and affect productivity during study time. Every "ping" shatters deep focus, making complex learning tasks nearly impossible to complete.
+                </p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

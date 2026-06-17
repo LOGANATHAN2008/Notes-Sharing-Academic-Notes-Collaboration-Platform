@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel – Notes Sharing </title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/dashboard.css" />
+  <style>
+    .admin-nav-tab {
+      padding: 10px 20px; border-radius: 10px; cursor: pointer;
+      font-size: 14px; font-weight: 500; color: var(--text-secondary);
+      border: 1px solid transparent; transition: var(--transition);
+    }
+    .admin-nav-tab.active { background: rgba(108,99,255,0.15); color: var(--purple-light); border-color: rgba(108,99,255,0.25); }
+    .admin-nav-tab:hover { background: var(--bg-card-hover); }
+    
+    /* PROPER TABLE WRAP & SCROLLBAR */
+    .table-wrap { 
+      width: 100%;
+      max-width: 100%;
+      border-radius: 20px; 
+      border: 1px solid var(--border); 
+      overflow-x: auto; 
+      background: var(--bg-card); 
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    .table-wrap::-webkit-scrollbar { height: 10px; }
+    .table-wrap::-webkit-scrollbar-track { 
+      background: rgba(255, 255, 255, 0.03); 
+      border-radius: 20px;
+      margin: 8px 16px;
+    }
+    .table-wrap::-webkit-scrollbar-thumb { 
+      background: rgba(255, 255, 255, 0.15); 
+      border-radius: 20px;
+      border: 3px solid transparent;
+      background-clip: content-box;
+    }
+    .table-wrap::-webkit-scrollbar-thumb:hover { 
+      background: rgba(108, 99, 255, 0.4); 
+      background-clip: content-box;
+    }
+
+    .data-table { width: 100%; min-width: 1000px; border-collapse: separate; border-spacing: 0; }
+    .data-table th { 
+      white-space: nowrap; padding: 18px 24px; vertical-align: middle; 
+      background: rgba(255,255,255,0.02);
+      font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+    }
+    .data-table td { vertical-align: middle; padding: 18px 24px; white-space: nowrap; border-bottom: 1px solid rgba(255,255,255,0.03); }
+    .data-table tr:last-child td { border-bottom: none; }
+    
+    .status-badge { padding: 6px 14px; border-radius: 50px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+    .status-pending { background: rgba(245,158,11,0.15); color: #fbbf24; }
+    .status-approved { background: rgba(16,185,129,0.15); color: #34d399; }
+    .status-rejected { background: rgba(239,68,68,0.15); color: #f87171; }
+    
+    /* Layout Fix for Horizontal Scroll */
+    .main-content { min-width: 0; overflow: hidden; }
+    .page-content { min-width: 0; display: block; width: 100%; }
+  </style>
+</head>
+<body>
+<div class="bg-orbs"><div class="orb orb-1"></div><div class="orb orb-2"></div></div>
+<div class="app-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-brand">
+        <div class="sidebar-brand-icon"><i class="fas fa-book-open"></i></div>
+        <span>Notes Sharing </span>
+      </div>
+      <button class="sidebar-toggle-btn" onclick="closeSidebar()"><i class="fas fa-times"></i></button>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-title">Admin Panel</div>
+      <a class="sidebar-link active" onclick="showAdminTab('overview')"><i class="fas fa-chart-pie"></i> Overview</a>
+      <a class="sidebar-link" onclick="showAdminTab('uploads')"><i class="fas fa-file-upload"></i> Manage Uploads</a>
+      <a class="sidebar-link" onclick="showAdminTab('users')"><i class="fas fa-users"></i> Manage Users</a>
+      <a class="sidebar-link" onclick="showAdminTab('reports')"><i class="fas fa-flag"></i> Reports</a>
+      <a class="sidebar-link" onclick="showAdminTab('feedback')"><i class="fas fa-comment-alt"></i> User Feedback</a>
+      <a class="sidebar-link" id="nav-groups" onclick="showAdminTab('groups')"><i class="fas fa-users-cog"></i> Study Groups</a>
+      <div class="nav-section-title">Quick</div>
+      <a class="sidebar-link" href="dashboard.html"><i class="fas fa-th-large"></i> Student View</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="user-avatar" style="background:linear-gradient(135deg,#ef4444,#f87171)"><i class="fas fa-shield-alt" style="font-size:14px"></i></div>
+        <div class="user-info">
+          <div class="user-name" id="adminName">Admin</div>
+          <div class="user-dept">Administrator</div>
+        </div>
+        <button class="logout-btn" id="adminLogoutBtn" title="Logout"><i class="fas fa-sign-out-alt"></i></button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <header class="topbar">
+      <button class="topbar-menu-btn" onclick="openSidebar()"><i class="fas fa-bars"></i></button>
+      <h2 style="font-size:18px;font-weight:700">Admin Panel</h2>
+      <div class="topbar-actions" style="margin-left:auto">
+        <span class="badge badge-red"><i class="fas fa-shield-alt"></i> Admin</span>
+      </div>
+    </header>
+
+    <div class="page-content">
+
+      <!-- OVERVIEW TAB -->
+      <div id="admin-overview">
+        <div class="page-header">
+          <h1 class="page-title">Dashboard Overview 📊</h1>
+          <p class="page-subtitle">Platform statistics and activity</p>
+        </div>
+        <div class="stats-cards" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
+          <div class="stat-card">
+            <div class="stat-card-top">
+              <div class="stat-card-icon" style="background:linear-gradient(135deg,rgba(108,99,255,.2),rgba(167,139,250,.1));color:#a78bfa"><i class="fas fa-users"></i></div>
+            </div>
+            <div class="stat-card-value" id="totalUsers">—</div>
+            <div class="stat-card-label">Total Users</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-top">
+              <div class="stat-card-icon" style="background:linear-gradient(135deg,rgba(16,185,129,.2),rgba(52,211,153,.1));color:#34d399"><i class="fas fa-file-alt"></i></div>
+            </div>
+            <div class="stat-card-value" id="totalNotes">—</div>
+            <div class="stat-card-label">Total Notes</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-top">
+              <div class="stat-card-icon" style="background:linear-gradient(135deg,rgba(245,158,11,.2),rgba(251,191,36,.1));color:#fbbf24"><i class="fas fa-clock"></i></div>
+            </div>
+            <div class="stat-card-value" id="pendingNotes">—</div>
+            <div class="stat-card-label">Pending Approval</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-top">
+              <div class="stat-card-icon" style="background:linear-gradient(135deg,rgba(239,68,68,.2),rgba(248,113,113,.1));color:#f87171"><i class="fas fa-download"></i></div>
+            </div>
+            <div class="stat-card-value" id="totalDownloads">—</div>
+            <div class="stat-card-label">Total Downloads</div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:8px">
+          <div>
+            <h3 style="font-size:16px;font-weight:700;margin-bottom:14px">📋 Pending Uploads</h3>
+            <div id="adminPendingList" class="table-wrap">
+              <div style="padding:32px;text-align:center;color:var(--text-muted)">Loading...</div>
+            </div>
+          </div>
+          <div>
+            <h3 style="font-size:16px;font-weight:700;margin-bottom:14px">🕐 Recent Users</h3>
+            <div id="adminRecentUsers" class="table-wrap">
+              <div style="padding:32px;text-align:center;color:var(--text-muted)">Loading...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- UPLOADS TAB -->
+      <div id="admin-uploads" style="display:none">
+        <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+          <div>
+            <h1 class="page-title">Manage Uploads 📁</h1>
+            <p class="page-subtitle">Approve, reject or remove uploaded notes</p>
+          </div>
+          <div style="display:flex;gap:10px;">
+            <span class="admin-nav-tab active" onclick="filterAdminNotes('all')">All</span>
+            <span class="admin-nav-tab" onclick="filterAdminNotes('pending')">Pending</span>
+            <span class="admin-nav-tab" onclick="filterAdminNotes('approved')">Approved</span>
+            <span class="admin-nav-tab" onclick="filterAdminNotes('rejected')">Rejected</span>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="uploadsTable">
+            <thead>
+              <tr>
+                <th>Title</th><th>Uploaded By</th><th>Subject</th><th>Date</th>
+                <th>Downloads</th><th>Status</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="uploadsTableBody">
+              <tr><td colspan="7" style="text-align:center;padding:32px;color:var(--text-muted)">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- USERS TAB -->
+      <div id="admin-users" style="display:none">
+        <div class="page-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+          <div>
+            <h1 class="page-title">Manage Users 👥</h1>
+            <p class="page-subtitle">View and manage registered students</p>
+          </div>
+          <div style="display:flex; gap:10px;">
+            <button class="btn btn-purple btn-sm" onclick="openAddUserModal()"><i class="fas fa-plus"></i> Add Student</button>
+            <button class="btn btn-ghost btn-sm" onclick="openBulkUploadModal()"><i class="fas fa-file-excel"></i> Bulk Add</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="usersTable">
+            <thead>
+              <tr><th>Name</th><th>Email</th><th>Department</th><th>Year</th><th>Uploads</th><th>Joined</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="usersTableBody">
+              <tr><td colspan="7" style="text-align:center;padding:32px;color:var(--text-muted)">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- REPORTS TAB -->
+      <div id="admin-reports" style="display:none">
+        <div class="page-header">
+          <h1 class="page-title">Reports 🚩</h1>
+          <p class="page-subtitle">Review flagged content and user reports</p>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Reported Note</th>
+                <th>Reason</th>
+                <th>Reported By</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="reportsTableBody">
+              <tr><td colspan="5" style="text-align:center;padding:32px;color:var(--text-muted)">Loading reports...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- FEEDBACK TAB -->
+      <div id="admin-feedback" style="display:none">
+        <div class="page-header">
+          <h1 class="page-title">User Feedback 💬</h1>
+          <p class="page-subtitle">What students are saying about Notes Sharing </p>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Category</th>
+                <th>Rating</th>
+                <th>Feedback</th>
+                <th>Date</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="feedbackTableBody">
+              <tr><td colspan="6" style="text-align:center;padding:32px;color:var(--text-muted)">Loading feedback...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- GROUPS TAB -->
+      <div id="admin-groups" style="display:none">
+        <div class="page-header">
+          <h1 class="page-title">Study Groups Monitoring 👥</h1>
+          <p class="page-subtitle">Oversee all student collaboration groups and chats</p>
+        </div>
+        <div id="adminGroupsGrid" class="notes-grid" style="grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));">
+          <!-- Groups dynamic list -->
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- REPORT REPLY MODAL -->
+<div class="modal-overlay" id="reportReplyModal">
+  <div class="modal" style="max-width:480px;">
+    <div class="modal-header">
+      <h3 class="modal-title">Reply to Report ✍️</h3>
+      <button class="modal-close" onclick="closeReplyModal()"><i class="fas fa-times"></i></button>
+    </div>
+    <div style="margin-bottom:20px;">
+      <div id="replyToInfo" style="font-size:12px; color:var(--text-secondary); margin-bottom:14px; padding:14px; border-radius:12px; background:rgba(255,255,255,0.03); border:1px solid var(--border); line-height:1.6"></div>
+      <label class="form-label" style="display:block; margin-bottom:8px;">Admin Response</label>
+      <textarea id="adminReplyText" class="form-control" placeholder="Write your response to the student..." style="height:140px; resize:none;"></textarea>
+    </div>
+    <div style="display:flex; gap:10px;">
+      <button class="btn btn-ghost" onclick="closeReplyModal()" style="flex:1">Cancel</button>
+      <button class="btn btn-purple" id="sendReplyBtn" onclick="sendReportReply()" style="flex:1">Send Reply</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD USER MODAL -->
+<div class="modal-overlay" id="addUserModal">
+  <div class="modal" style="max-width:500px;">
+    <div class="modal-header">
+      <h3 class="modal-title">Manual Student Add ✍️</h3>
+      <button class="modal-close" onclick="closeAddUserModal()"><i class="fas fa-times"></i></button>
+    </div>
+    <form id="manualUserForm" onsubmit="handleManualAdd(event)">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px; margin-bottom:15px;">
+        <div class="form-group" style="margin:0">
+          <label class="form-label">First Name</label>
+          <input type="text" id="addFirstName" class="form-control" required placeholder="Nimal" />
+        </div>
+        <div class="form-group" style="margin:0">
+          <label class="form-label">Last Name</label>
+          <input type="text" id="addLastName" class="form-control" placeholder="Rajan" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input type="email" id="addEmail" class="form-control" required placeholder="nimal@college.edu" />
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px; margin-bottom:20px;">
+        <div class="form-group" style="margin:0">
+          <label class="form-label">Department</label>
+          <select id="addDept" class="form-control">
+            <option value="Computer Applications">Computer Applications</option>
+            <option value="Computer Science">Computer Science</option>
+            <option value="Maths">Maths</option>
+            <option value="Science">Science</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin:0">
+          <label class="form-label">Year</label>
+          <select id="addYear" class="form-control">
+            <option value="1st Year">1st Year</option>
+            <option value="2nd Year">2nd Year</option>
+            <option value="3rd Year">3rd Year</option>
+            <option value="4th Year">4th Year</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" id="addPassword" class="form-control" required placeholder="Minimum 6 chars" minlength="6" />
+      </div>
+      <button type="submit" class="btn btn-purple btn-full" id="manualAddBtn">Create Student Account</button>
+    </form>
+  </div>
+</div>
+
+<!-- BULK UPLOAD MODAL -->
+<div class="modal-overlay" id="bulkUploadModal">
+  <div class="modal" style="max-width:440px; text-align:center;">
+    <div class="modal-header">
+      <h3 class="modal-title">Bulk Student Add 📊</h3>
+      <button class="modal-close" onclick="closeBulkUploadModal()"><i class="fas fa-times"></i></button>
+    </div>
+    <div style="padding:20px 0; margin-bottom:20px; border:2px dashed var(--border); border-radius:16px;">
+      <i class="fas fa-file-csv" style="font-size:40px; color:var(--purple-light); margin-bottom:12px; opacity:0.6"></i>
+      <p style="font-size:13px; color:var(--text-secondary); margin-bottom:16px">Upload your student list in CSV format</p>
+      <input type="file" id="bulkFile" accept=".csv" style="display:none" onchange="handleFileSelect(event)" />
+      <button class="btn btn-ghost btn-sm" onclick="document.getElementById('bulkFile').click()">Choose CSV File</button>
+      <div id="selectedFileName" style="font-size:12px; margin-top:10px; color:var(--purple-light); font-weight:600"></div>
+    </div>
+    <div style="display:flex; gap:10px; flex-direction:column;">
+      <button class="btn btn-purple btn-full" id="bulkUploadBtn" onclick="processBulkUpload()" disabled>Upload & Create Accounts</button>
+      <button class="btn btn-ghost btn-full" onclick="downloadSampleCSV()"><i class="fas fa-download"></i> Download Sample CSV</button>
+    </div>
+    <p style="font-size:11px; color:var(--text-muted); margin-top:14px;">Excel standard CSV (UTF-8) is recommended.</p>
+  </div>
+</div>
+
+<!-- MONITOR CHAT MODAL -->
+<div class="modal-overlay" id="monitorChatModal">
+  <div class="modal" style="max-width:600px; padding:0; height:80vh; display:flex; flex-direction:column;">
+    <div class="modal-header" style="padding:16px 20px; border-bottom:1px solid var(--border);">
+      <div style="display:flex; align-items:center; gap:12px; flex: 1;">
+         <div id="monitorChatIcon" style="width:40px; height:40px; border-radius:10px; background:linear-gradient(135deg,var(--purple),var(--purple-light)); display:flex; align-items:center; justify-content:center; font-size:20px;">📚</div>
+         <div>
+            <h3 class="modal-title" id="monitorChatName" style="margin:0; font-size:16px;">Monitor Chat</h3>
+            <p id="monitorChatMembers" style="margin:0; font-size:12px; color:var(--text-muted);">0 members</p>
+         </div>
+      </div>
+      <button class="modal-close" onclick="closeMonitorChat()" style="position:static; padding:0; background:none;"><i class="fas fa-times"></i></button>
+    </div>
+    <div id="monitorChatMessages" style="flex:1; overflow-y:auto; padding:20px; display:flex; flex-direction:column; gap:16px; background:rgba(10,10,26,0.2);">
+      <div style="text-align:center; color:var(--text-muted); padding:20px;">Watching messages...</div>
+    </div>
+    <div style="padding:12px 20px; background:rgba(239,68,68,0.1); border-top:1px solid rgba(239,68,68,0.2); text-align:center; font-size:11px; color:#f87171; font-weight:700; text-transform:uppercase; letter-spacing:1px">
+      <i class="fas fa-shield-alt"></i> Admin Monitoring Mode · Read Only
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+
+
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-storage-compat.js"></script>
+<script src="../firebase-config.js"></script>
+<script src="../js/utils.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/admin.js"></script>
+</body>
+</html>

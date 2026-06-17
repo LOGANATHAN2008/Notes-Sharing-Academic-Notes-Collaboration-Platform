@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login – Notes Sharing </title>
+  <meta name="description" content="Login to your Notes Sharing  account to access and share academic notes." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/auth.css" />
+</head>
+<body class="auth-page">
+  <div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+  </div>
+
+  <div class="back-home">
+    <a href="../index.html"><i class="fas fa-arrow-left"></i> Back to Home</a>
+  </div>
+
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="auth-logo-icon"><i class="fas fa-book-open"></i></div>
+      <span>Notes Sharing </span>
+    </div>
+
+    <h1 class="auth-title">Welcome Back! 👋</h1>
+    <p class="auth-subtitle">Sign in to continue your learning journey</p>
+
+    <form id="loginForm" novalidate>
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <div class="input-icon-wrap">
+          <i class="fas fa-envelope inp-icon"></i>
+          <input type="email" id="email" class="form-control" placeholder="you@example.com" autocomplete="email" />
+        </div>
+        <div class="form-error" id="emailError" style="display:none"><i class="fas fa-exclamation-circle"></i><span></span></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <div class="input-icon-wrap">
+          <i class="fas fa-lock inp-icon"></i>
+          <input type="password" id="password" class="form-control" placeholder="••••••••" autocomplete="current-password" />
+          <button type="button" class="pass-toggle" id="passToggle"><i class="fas fa-eye"></i></button>
+        </div>
+        <div class="form-error" id="passError" style="display:none"><i class="fas fa-exclamation-circle"></i><span></span></div>
+      </div>
+
+      <div style="text-align:right; margin-bottom:20px;">
+        <a href="forgot-password.html" style="font-size:13px; color:var(--purple-light);">Forgot password?</a>
+      </div>
+
+      <button type="submit" class="btn btn-purple btn-full" id="loginBtn">
+        <i class="fas fa-sign-in-alt"></i> Sign In
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      Don't have an account? <a href="register.html">Sign up free</a>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+  <script src="../firebase-config.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/auth.js"></script>
+  <script>
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const btn = document.getElementById('loginBtn');
+
+      clearErrors(['emailError','passError']);
+      let valid = true;
+      if (!email) { showFieldError('emailError','Email is required'); valid = false; }
+      if (!password) { showFieldError('passError','Password is required'); valid = false; }
+      if (!valid) return;
+
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Signing in...';
+
+      try {
+        const cred = await auth.signInWithEmailAndPassword(email, password);
+        const doc = await db.collection('users').doc(cred.user.uid).get();
+        if (doc.exists && doc.data().role === 'admin') {
+          window.location.href = 'admin.html';
+        } else {
+          window.location.href = 'dashboard.html';
+        }
+      } catch (err) {
+        showToast(getFirebaseError(err), 'error');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Sign In';
+      }
+    });
+
+    // Password toggle
+    document.getElementById('passToggle').addEventListener('click', () => {
+      const inp = document.getElementById('password');
+      const icon = document.querySelector('#passToggle i');
+      if (inp.type === 'password') { inp.type = 'text'; icon.className = 'fas fa-eye-slash'; }
+      else { inp.type = 'password'; icon.className = 'fas fa-eye'; }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Report - Notes Sharing Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --secondary: #1e293b;
+            --accent: #22c55e;
+            --text-main: #334155;
+            --text-heading: #0f172a;
+            --bg-light: #f8fafc;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            color: var(--text-main);
+            background-color: #fff;
+        }
+
+        /* Print Specific Styles */
+        @media print {
+            .no-print { display: none; }
+            body { background: white; }
+            .page-break { page-break-before: always; }
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 50px 80px;
+        }
+
+        /* Title Page */
+        .title-page {
+            height: 90vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            border: 2px solid var(--secondary);
+            margin-bottom: 100px;
+            padding: 40px;
+            position: relative;
+        }
+
+        .title-page::before {
+            content: '';
+            position: absolute;
+            top: 10px; left: 10px; right: 10px; bottom: 10px;
+            border: 1px solid var(--secondary);
+            opacity: 0.2;
+            pointer-events: none;
+        }
+
+        .project-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5rem;
+            color: var(--text-heading);
+            margin-bottom: 20px;
+        }
+
+        .project-subtitle {
+            font-size: 1.5rem;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            margin-bottom: 60px;
+        }
+
+        .student-details {
+            margin-top: 40px;
+            font-weight: 500;
+        }
+
+        /* Content Sections */
+        h1 {
+            font-size: 2.2rem;
+            color: var(--text-heading);
+            border-left: 5px solid var(--primary);
+            padding-left: 20px;
+            margin: 60px 0 30px;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            color: var(--text-heading);
+            margin: 40px 0 20px;
+        }
+
+        p {
+            margin-bottom: 20px;
+            text-align: justify;
+        }
+
+        ul {
+            margin: 0 0 20px 40px;
+        }
+
+        li {
+            margin-bottom: 10px;
+        }
+
+        .tool-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .tool-card {
+            background: var(--bg-light);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            text-align: center;
+        }
+
+        .tool-card strong {
+            display: block;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .flowchart-container {
+            width: 100%;
+            margin: 40px 0;
+            padding: 20px;
+            background: #fff;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            text-align: center;
+        }
+
+        .flowchart-container img {
+            max-width: 100%;
+            border-radius: 10px;
+        }
+
+        .feature-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .feature-item {
+            padding: 15px;
+            background: var(--bg-light);
+            margin-bottom: 10px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+        }
+
+        .feature-item::before {
+            content: '✓';
+            color: var(--accent);
+            font-weight: bold;
+            margin-right: 15px;
+            font-size: 1.2rem;
+        }
+
+        .print-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            padding: 15px 30px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(37, 99, 235, 0.3);
+            transition: transform 0.2s;
+        }
+
+        .print-btn:hover {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+
+    <button class="print-btn no-print" onclick="window.print()">Download as PDF</button>
+
+    <div class="container">
+        <!-- Title Page -->
+        <div class="title-page">
+            <h1 class="project-title">Notes Sharing & Collaboration Platform</h1>
+            <p class="project-subtitle">Academic Project Report</p>
+            
+            <div class="student-details">
+                <p><strong>Developed By:</strong> [Your Name Here]</p>
+                <p><strong>Department:</strong> [Your Department]</p>
+                <p><strong>Year:</strong> [Year]</p>
+                <p><strong>Institution:</strong> [College Name]</p>
+            </div>
+        </div>
+
+        <div class="page-break"></div>
+
+        <!-- Introduction -->
+        <h1>1. Introduction</h1>
+        <p>
+            In the modern educational landscape, students face significant challenges in managing and sharing academic resources. Traditional methods like physical note-sharing or fragmented messaging apps (like WhatsApp) often lead to data loss, lack of organization, and constant distractions.
+        </p>
+        <p>
+            The <strong>Notes Sharing Platform</strong> is a centralized web application designed to streamline the process of academic collaboration. It provides a secure, organized, and distraction-free environment for students to upload, search, and download study materials. Integrated with AI-powered assistance and smart analytics, the platform aims to enhance productivity and foster a better learning ecosystem.
+        </p>
+
+        <!-- Tools & Technologies -->
+        <h1>2. Tools & Technologies</h1>
+        <p>The project leverages modern web technologies to ensure a responsive, high-performance user experience.</p>
+        
+        <div class="tool-grid">
+            <div class="tool-card">
+                <strong>HTML5 & CSS3</strong>
+                Semantic structure and modern Glassmorphism UI.
+            </div>
+            <div class="tool-card">
+                <strong>JavaScript (ES6+)</strong>
+                Dynamic UI logic and asynchronous operations.
+            </div>
+            <div class="tool-card">
+                <strong>Firebase Auth</strong>
+                Secure user authentication and role-based access.
+            </div>
+            <div class="tool-card">
+                <strong>Firebase Firestore</strong>
+                Real-time NoSQL database for notes and users.
+            </div>
+            <div class="tool-card">
+                <strong>Firebase Storage</strong>
+                Cloud storage for PDFs, DOCs, and PPTs.
+            </div>
+            <div class="tool-card">
+                <strong>Gemini AI API</strong>
+                Integrated AI chatbot for smart academic queries.
+            </div>
+        </div>
+
+        <!-- Flowchart -->
+        <h1>3. System Architecture & Flowchart</h1>
+        <p>The following flowchart illustrates the user journey and system logic from registration to note management.</p>
+        
+        <div class="flowchart-container">
+            <img src="project_flowchart.png" alt="Project Flowchart Illustration">
+            <p><i>Figure 1: Application Workflow & System Integration</i></p>
+        </div>
+
+        <div class="page-break"></div>
+
+        <!-- Key Features -->
+        <h1>4. Key Features</h1>
+        <ul class="feature-list">
+            <li class="feature-item"><strong>Secure Authentication:</strong> Role-based login for students and administrators.</li>
+            <li class="feature-item"><strong>Organized Notes:</strong> Filter by subject, semester, and department.</li>
+            <li class="feature-item"><strong>AI Assistant:</strong> Real-time academic chatbot for quick learning.</li>
+            <li class="feature-item"><strong>Admin Dashboard:</strong> Comprehensive control over content approval and user management.</li>
+            <li class="feature-item"><strong>Feedback System:</strong> Rating and comment system for collaborative improvement.</li>
+        </ul>
+
+        <!-- Implementation -->
+        <h1>5. Implementation Details</h1>
+        <p>
+            The core logic is built on a serverless architecture. <strong>Firebase</strong> handles the backend requirements, allowing the platform to scale dynamically. Security rules are implemented at the database level to ensure that only authorized users can upload or delete content.
+        </p>
+        <p>
+            The front-end uses a <strong>Mobile-First</strong> approach, ensuring that students can access their notes on any device. Glassmorphism design elements provide a modern, premium feel while maintaining professional clarity.
+        </p>
+
+        <!-- Conclusion -->
+        <h1>6. Conclusion</h1>
+        <p>
+            The Notes Sharing & Collaboration Platform successfully addresses the fragmentation of academic resources. By combining modern cloud infrastructure with intuitive UI design, it provides a powerful tool for students to succeed in their academic endeavors. Future updates will include real-time collaborative editing and enhanced AI-powered note summarization.
+        </p>
+    </div>
+
+</body>
+</html>
